@@ -1,87 +1,89 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
-import { useState } from "react";
+import React, { useState } from 'react';
+import { StatusBar, Text, View } from 'react-native';
+import { TitleComponent } from '../components/TitleComponent';
+import { PRIMARY_COLOR } from '../commons/constants';
+import { BodyComponent } from '../components/BodyComponent';
+import { stylesGlobal } from '../theme/appTheme';
+import { InputComponent } from '../components/InputComponent';
+import { ButtonComponent } from '../components/ButtonComponent';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigator/StackNavigator';
+
+interface FormLogin {
+    email: string;
+    password: string;
+}
+
+type LoginScreenNavigationProp = NativeStackNavigationProp<RootStackParamList,'Login'>;
 
 export const LoginScreen = () => {
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
 
-    return (
-        <View style={styles.container}>
+const navigation = useNavigation<LoginScreenNavigationProp>();
+const [formLogin, setFormLogin] = useState<FormLogin>({
+    email: '',
+    password: ''
+});
 
-            <Text style={styles.logo}>🍔 BurgerHouse</Text>
-            <Text style={styles.title}>Bienvenido</Text>
-
-        <View style={styles.formContainer}>
-        <Text style={styles.title}>Iniciar Sesión</Text>
-
-        <TextInput
-            placeholder="Correo"
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-        />
-
-        <TextInput
-            placeholder="Contraseña"
-            secureTextEntry
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-        />
-
-        <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Ingresar</Text>
-        </TouchableOpacity>
-        </View>
-    </View>
-    );
+    const handleChangeValue = (name: string, value: string): void => {
+    setFormLogin({ ...formLogin, [name]: value });
 };
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: "#f4f6f8",
-        justifyContent: "center",
-        padding: 20,
-    },
-    logo: {
-        position: "absolute",
-        top: 60,
-        alignSelf: "center",
-        fontSize: 24,
-        fontWeight: "bold",
-    },
-    formContainer: {
-        backgroundColor: "#fff",
-        padding: 20,
-        borderRadius: 15,
-        shadowColor: "#000",
-        shadowOpacity: 0.2,
-        shadowRadius: 5,
-        elevation: 5,
-    },
-    title: {
-        fontSize: 22,
-        fontWeight: "bold",
-        marginBottom: 20,
-        textAlign: "center",
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: "#ccc",
-        borderRadius: 10,
-        padding: 12,
-        marginBottom: 15,
-    },
-    button: {
-        backgroundColor: "#c0392b",
-        padding: 15,
-        borderRadius: 10,
-        alignItems: "center",
-    },
-    buttonText: {
-        color: "#fff",
-        fontWeight: "bold",
-    },
-});
+    const handleSignIn = (): void => {
+
+    !formLogin.email || !formLogin.password
+        ? console.log('Campos vacíos')
+        : console.log('Login correcto', formLogin);
+};
+
+return (
+    <View style={stylesGlobal.container}>
+
+      <StatusBar backgroundColor={PRIMARY_COLOR} />
+
+      <TitleComponent title='Iniciar Sesión' />
+
+      <BodyComponent>
+
+        <Text style={stylesGlobal.titleWelcome}>
+          Bienvenido de nuevo a BurgerHouse 🍔!
+        </Text>
+
+        <Text>
+          Realiza tus compras de manera rápida y segura
+        </Text>
+
+        <View style={stylesGlobal.containerInput}>
+
+          <InputComponent
+            placeholder='Correo'
+            keyboardType='email-address'
+            handleChangeValue={handleChangeValue}
+            name='email'
+          />
+
+          <InputComponent
+            placeholder='Contraseña'
+            keyboardType='default'
+            handleChangeValue={handleChangeValue}
+            name='password'
+            isPassword={true}
+          />
+
+        </View>
+
+        <ButtonComponent
+          buttonText='Iniciar'
+          onPress={handleSignIn}
+        />
+
+        <ButtonComponent
+          buttonText='Crear cuenta'
+          onPress={() => navigation.navigate('Register')}
+        />
+
+      </BodyComponent>
+
+    </View>
+  );
+};

@@ -1,92 +1,94 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
-import { useState } from "react";
+import React, { useState } from 'react';
+import { StatusBar, Text, View } from 'react-native';
+import { TitleComponent } from '../components/TitleComponent';
+import { PRIMARY_COLOR } from '../commons/constants';
+import { BodyComponent } from '../components/BodyComponent';
+import { stylesGlobal } from '../theme/appTheme';
+import { InputComponent } from '../components/InputComponent';
+import { ButtonComponent } from '../components/ButtonComponent';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigator/StackNavigator';
+
+interface FormRegister {
+    name: string;
+    email: string;
+    password: string;
+}
+
+type RegisterScreenNavigationProp = NativeStackNavigationProp<RootStackParamList,'Register'>;
 
 export const RegisterScreen = () => {
-    const [name, setName] = useState<string>("");
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
-    const [confirmPassword, setConfirmPassword] = useState<string>("");
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.header}>Únete a BurgerHouse</Text>
-            <View style={styles.formContainer}>
-        <TextInput
-            placeholder="Nombre completo"
-            style={styles.input}
-            value={name}
-            onChangeText={setName}
-        />
+const navigation = useNavigation<RegisterScreenNavigationProp>();
+const [formRegister, setFormRegister] = useState<FormRegister>({
+    name: '',
+    email: '',
+    password: ''
+});
 
-        <TextInput
-            placeholder="Correo"
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-        />
-
-        <TextInput
-            placeholder="Contraseña"
-            secureTextEntry
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-        />
-
-        <TextInput
-            placeholder="Confirmar contraseña"
-            secureTextEntry
-            style={styles.input}
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-        />
-
-        <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Registrarse</Text>
-        </TouchableOpacity>
-
-        </View>
-    </View>
-    );
+const handleChangeValue = (name: string, value: string): void => {
+    setFormRegister({ ...formRegister, [name]: value });
 };
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: "#eaf2f8",
-        justifyContent: "center",
-        padding: 20,
-    },
-    header: {
-        position: "absolute",
-        top: 60,
-        alignSelf: "center",
-        fontSize: 26,
-        fontWeight: "bold",
-        color: "#2c3e50",
-    },
-    formContainer: {
-        backgroundColor: "#ffffff",
-        padding: 25,
-        borderRadius: 20,
-        elevation: 6,
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: "#bbb",
-        borderRadius: 12,
-        padding: 12,
-        marginBottom: 15,
-    },
-    button: {
-        backgroundColor: "#c0392b",
-        padding: 15,
-        borderRadius: 10,
-        alignItems: "center",
-},
-    buttonText: {
-        color: "#fff",
-        fontWeight: "bold",
-},
-});
+const handleSignUp = (): void => {
+
+    !formRegister.name || !formRegister.email || !formRegister.password
+        ? console.log('Campos incompletos')
+        : console.log('Registro correcto', formRegister);
+};
+
+return (
+    <View style={stylesGlobal.container}>
+
+      <StatusBar backgroundColor={PRIMARY_COLOR} />
+
+      <TitleComponent title='Crear Cuenta' />
+
+      <BodyComponent>
+
+        <Text style={stylesGlobal.titleWelcome}>
+          Regístrate y disfruta 🍔
+        </Text>
+
+        <View style={stylesGlobal.containerInput}>
+
+          <InputComponent
+            placeholder='Nombre'
+            keyboardType='default'
+            handleChangeValue={handleChangeValue}
+            name='name'
+          />
+
+          <InputComponent
+            placeholder='Correo'
+            keyboardType='email-address'
+            handleChangeValue={handleChangeValue}
+            name='email'
+          />
+
+          <InputComponent
+            placeholder='Contraseña'
+            keyboardType='default'
+            handleChangeValue={handleChangeValue}
+            name='password'
+            isPassword={true}
+          />
+
+        </View>
+
+        <ButtonComponent
+          buttonText='Registrarse'
+          onPress={handleSignUp}
+        />
+
+        <ButtonComponent
+          buttonText='Volver al Login'
+          onPress={() => navigation.navigate('Login')}
+        />
+
+      </BodyComponent>
+
+    </View>
+  );
+};
